@@ -28,6 +28,14 @@ if (isset($_POST['sid']) && isset($_POST['sname']) && isset($_POST['email'])
         exit();
     }
 
+    // The same email must not belong to an employer or an admin either
+    $check2 = "SELECT employer_id FROM employer WHERE email = '$email'";
+    $check3 = "SELECT admin_id FROM admin WHERE email = '$email'";
+    if (mysqli_num_rows(mysqli_query($conn, $check2)) != 0 || mysqli_num_rows(mysqli_query($conn, $check3)) != 0) {
+        header("Location: register.php?error=exists");
+        exit();
+    }
+
     // 1. The student row (not verified yet, so admin_id and verify_date are NULL)
     $sql = "INSERT INTO student VALUES ('$sid', '$name', '$email', '$pass', '$dept', $cgpa, NULL, 'Pending', NULL)";
     mysqli_query($conn, $sql);
