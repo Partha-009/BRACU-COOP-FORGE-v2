@@ -197,5 +197,3 @@ Database passwords go in Vercel's Environment Variables, never in this repositor
 ---
 
 <sub>Built for CSE370 (Database Systems) at BRAC University.</sub>
-
-
