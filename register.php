@@ -8,6 +8,7 @@ $skills = mysqli_query($conn, "SELECT * FROM skill ORDER BY skill_name");
 $messages = array(
     "empty"  => "Please fill in all the required fields.",
     "exists" => "This student ID or email is already registered.",
+    "long"   => "One of the fields is too long.",
     "cgpa"   => "CGPA must be between 0.00 and 4.00.",
     "failed" => "Registration failed. Please try again."
 );

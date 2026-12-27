@@ -109,13 +109,13 @@ include(__DIR__ . '/header.php');
                         <?php while ($row = mysqli_fetch_assoc($results)) { ?>
                             <tr>
                                 <td><?php echo $row['student_id']; ?></td>
-                                <td><b><?php echo $row['name']; ?></b></td>
-                                <td><?php echo $row['department']; ?></td>
+                                <td><b><?php echo htmlspecialchars($row['name']); ?></b></td>
+                                <td><?php echo htmlspecialchars($row['department']); ?></td>
                                 <td><?php echo $row['cgpa']; ?></td>
-                                <td><?php echo $row['skill_name']; ?></td>
+                                <td><?php echo htmlspecialchars($row['skill_name']); ?></td>
                                 <td><?php echo $row['day']; ?></td>
                                 <td><?php echo $row['start_time'] . " - " . $row['end_time']; ?></td>
-                                <td><?php echo $row['email']; ?></td>
+                                <td><?php echo htmlspecialchars($row['email']); ?></td>
                             </tr>
                         <?php } ?>
                     </table>

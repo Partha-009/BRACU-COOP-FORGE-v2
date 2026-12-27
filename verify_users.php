@@ -52,9 +52,9 @@ include('header.php');
                     <?php while ($row = mysqli_fetch_assoc($students)) { ?>
                         <tr>
                             <td><?php echo $row['student_id']; ?></td>
-                            <td><?php echo $row['name']; ?></td>
-                            <td><?php echo $row['email']; ?></td>
-                            <td><?php echo $row['department']; ?></td>
+                            <td><?php echo htmlspecialchars($row['name']); ?></td>
+                            <td><?php echo htmlspecialchars($row['email']); ?></td>
+                            <td><?php echo htmlspecialchars($row['department']); ?></td>
                             <td><?php echo $row['cgpa']; ?></td>
                             <td>
                                 <form action="update_verify.php" method="post" class="actions">
@@ -80,8 +80,8 @@ include('header.php');
                     <?php while ($row = mysqli_fetch_assoc($employers)) { ?>
                         <tr>
                             <td><?php echo $row['employer_id']; ?></td>
-                            <td><?php echo $row['name']; ?></td>
-                            <td><?php echo $row['email']; ?></td>
+                            <td><?php echo htmlspecialchars($row['name']); ?></td>
+                            <td><?php echo htmlspecialchars($row['email']); ?></td>
                             <td><?php echo $row['contact']; ?></td>
                             <td>
                                 <form action="update_verify.php" method="post" class="actions">
@@ -105,7 +105,7 @@ include('header.php');
                 <tr><th>Name</th><th>Type</th><th>Status</th><th>Date</th><th>Checked by</th></tr>
                 <?php while ($row = mysqli_fetch_assoc($done_students)) { ?>
                     <tr>
-                        <td><?php echo $row['name']; ?></td>
+                        <td><?php echo htmlspecialchars($row['name']); ?></td>
                         <td>Student</td>
                         <td><span class="pill pill-<?php echo strtolower($row['verify_status']); ?>"><?php echo $row['verify_status']; ?></span></td>
                         <td><?php echo $row['verify_date']; ?></td>
@@ -114,7 +114,7 @@ include('header.php');
                 <?php } ?>
                 <?php while ($row = mysqli_fetch_assoc($done_employers)) { ?>
                     <tr>
-                        <td><?php echo $row['name']; ?></td>
+                        <td><?php echo htmlspecialchars($row['name']); ?></td>
                         <td>Employer</td>
                         <td><span class="pill pill-<?php echo strtolower($row['verify_status']); ?>"><?php echo $row['verify_status']; ?></span></td>
                         <td><?php echo $row['verify_date']; ?></td>

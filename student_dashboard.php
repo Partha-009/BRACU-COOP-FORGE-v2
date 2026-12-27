@@ -23,12 +23,12 @@ $active = "student_dashboard.php";
 include('header.php');
 ?>
     <main class="dash">
-        <h1>Hello, <span class="grad-text"><?php echo $student['name']; ?></span></h1>
+        <h1>Hello, <span class="grad-text"><?php echo htmlspecialchars($student['name']); ?></span></h1>
         <p class="dash-sub">Welcome to your student dashboard.</p>
 
         <div class="stats">
             <div class="stat"><span>Student ID</span><b><?php echo $student['student_id']; ?></b></div>
-            <div class="stat"><span>Department</span><b><?php echo $student['department']; ?></b></div>
+            <div class="stat"><span>Department</span><b><?php echo htmlspecialchars($student['department']); ?></b></div>
             <div class="stat"><span>CGPA</span><b><?php echo $student['cgpa']; ?></b></div>
             <div class="stat"><span>Applications</span><b><?php echo $apps['total']; ?></b></div>
         </div>

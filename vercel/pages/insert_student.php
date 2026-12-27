@@ -7,7 +7,8 @@ if (isset($_POST['sid']) && isset($_POST['sname']) && isset($_POST['email'])
 
     $sid   = mysqli_real_escape_string($conn, trim($_POST['sid']));
     $name  = mysqli_real_escape_string($conn, trim($_POST['sname']));
-    $email = mysqli_real_escape_string($conn, trim($_POST['email']));
+    // Emails are always saved in small letters (Test@G.bracu.ac.bd -> test@g.bracu.ac.bd)
+    $email = mysqli_real_escape_string($conn, strtolower(trim($_POST['email'])));
     $pass  = mysqli_real_escape_string($conn, $_POST['password']);
     $dept  = mysqli_real_escape_string($conn, $_POST['dept']);
     $cgpa  = $_POST['cgpa'];
@@ -18,6 +19,12 @@ if (isset($_POST['sid']) && isset($_POST['sname']) && isset($_POST['email'])
     }
     if (!is_numeric($cgpa) || $cgpa < 0 || $cgpa > 4) {
         header("Location: register.php?error=cgpa");
+        exit();
+    }
+
+    // Not longer than the table columns allow (the form has maxlength, but a form can be edited)
+    if (strlen($sid) > 10 || strlen($name) > 50 || strlen($email) > 100 || strlen($pass) > 50 || strlen($dept) > 10) {
+        header("Location: register.php?error=long");
         exit();
     }
 
@@ -46,7 +53,10 @@ if (isset($_POST['sid']) && isset($_POST['sname']) && isset($_POST['email'])
         if (isset($_POST['skills'])) {
             foreach ($_POST['skills'] as $skill_id) {
                 $skill_id = mysqli_real_escape_string($conn, $skill_id);
-                mysqli_query($conn, "INSERT INTO student_skill VALUES ('$sid', '$skill_id')");
+                // Save it only if this skill really exists in the skill table
+                if (mysqli_num_rows(mysqli_query($conn, "SELECT skill_id FROM skill WHERE skill_id = '$skill_id'")) != 0) {
+                    mysqli_query($conn, "INSERT INTO student_skill VALUES ('$sid', '$skill_id')");
+                }
             }
         }
 
@@ -57,7 +67,7 @@ if (isset($_POST['sid']) && isset($_POST['sname']) && isset($_POST['email'])
             $day   = mysqli_real_escape_string($conn, $_POST['day'][$i]);
             $start = mysqli_real_escape_string($conn, $_POST['start'][$i]);
             $end   = mysqli_real_escape_string($conn, $_POST['end'][$i]);
-            if ($day != "" && $start != "" && $end != "" && $end > $start && !in_array($day . $start, $added)) {
+            if ($day != "" && strlen($day) <= 10 && strlen($start) == 5 && strlen($end) == 5 && $end > $start && !in_array($day . $start, $added)) {
                 mysqli_query($conn, "INSERT INTO student_availability VALUES ('$sid', '$day', '$start', '$end')");
                 $added[] = $day . $start;
             }
