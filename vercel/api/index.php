@@ -6,7 +6,7 @@ $pages = array(
     "index.php", "login.php", "logout.php",
     "register.php", "insert_student.php",
     "student_dashboard.php", "employer_dashboard.php", "admin_dashboard.php",
-    "verify_users.php", "update_verify.php", "my_applications.php",
+    "verify_users.php", "jobs.php", "apply_job.php", "search_students.php", "update_verify.php", "my_applications.php",
     "send_alert.php", "insert_alert.php", "my_alerts.php", "analytics.php"
 );
 

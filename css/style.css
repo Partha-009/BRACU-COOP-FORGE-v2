@@ -346,3 +346,12 @@ body {
 .table td.wrap { white-space: normal; min-width: 180px; overflow-wrap: anywhere; }
 .btn-send { margin-top: 22px; }
 .alert-text { font-size: 15px; line-height: 1.6; margin-bottom: 10px; overflow-wrap: anywhere; }
+
+
+/* Feature 3 and 5 */
+.muted { color: var(--muted); font-size: 13px; }
+.table td small { white-space: normal; }
+.search-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 18px; align-items: end; }
+.search-grid .field select, .search-grid .field input { width: 100%; }
+.search-btn { grid-column: 1 / -1; }
+@media (max-width: 880px) { .search-grid { grid-template-columns: 1fr; } }
