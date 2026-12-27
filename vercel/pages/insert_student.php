@@ -1,0 +1,70 @@
+<?php
+// Feature 1: Student registration (Owner: Sadman Shahriar Sporsho)
+require_once(__DIR__ . '/DBconnect.php');
+
+if (isset($_POST['sid']) && isset($_POST['sname']) && isset($_POST['email'])
+    && isset($_POST['password']) && isset($_POST['dept']) && isset($_POST['cgpa'])) {
+
+    $sid   = mysqli_real_escape_string($conn, trim($_POST['sid']));
+    $name  = mysqli_real_escape_string($conn, trim($_POST['sname']));
+    $email = mysqli_real_escape_string($conn, trim($_POST['email']));
+    $pass  = mysqli_real_escape_string($conn, $_POST['password']);
+    $dept  = mysqli_real_escape_string($conn, $_POST['dept']);
+    $cgpa  = $_POST['cgpa'];
+
+    if ($sid == "" || $name == "" || $email == "" || $pass == "" || $dept == "" || $cgpa == "") {
+        header("Location: register.php?error=empty");
+        exit();
+    }
+    if (!is_numeric($cgpa) || $cgpa < 0 || $cgpa > 4) {
+        header("Location: register.php?error=cgpa");
+        exit();
+    }
+
+    // Is this student ID or email already used?
+    $check = "SELECT student_id FROM student WHERE student_id = '$sid' OR email = '$email'";
+    if (mysqli_num_rows(mysqli_query($conn, $check)) != 0) {
+        header("Location: register.php?error=exists");
+        exit();
+    }
+
+    // 1. The student row (not verified yet, so admin_id and verify_date are NULL)
+    $sql = "INSERT INTO student VALUES ('$sid', '$name', '$email', '$pass', '$dept', $cgpa, NULL, 'Pending', NULL)";
+    mysqli_query($conn, $sql);
+
+    if (mysqli_affected_rows($conn) == 1) {
+
+        // 2. Skills: one row per ticked skill in student_skill
+        if (isset($_POST['skills'])) {
+            foreach ($_POST['skills'] as $skill_id) {
+                $skill_id = mysqli_real_escape_string($conn, $skill_id);
+                mysqli_query($conn, "INSERT INTO student_skill VALUES ('$sid', '$skill_id')");
+            }
+        }
+
+        // 3. Availability: one row per filled time slot in student_availability
+        //    (the same day + start time twice would break the primary key, so skip repeats)
+        $added = array();
+        for ($i = 0; $i < count($_POST['day']); $i++) {
+            $day   = mysqli_real_escape_string($conn, $_POST['day'][$i]);
+            $start = mysqli_real_escape_string($conn, $_POST['start'][$i]);
+            $end   = mysqli_real_escape_string($conn, $_POST['end'][$i]);
+            if ($day != "" && $start != "" && $end != "" && $end > $start && !in_array($day . $start, $added)) {
+                mysqli_query($conn, "INSERT INTO student_availability VALUES ('$sid', '$day', '$start', '$end')");
+                $added[] = $day . $start;
+            }
+        }
+
+        header("Location: index.php?msg=registered");
+        exit();
+    }
+    else {
+        header("Location: register.php?error=failed");
+        exit();
+    }
+}
+else {
+    header("Location: register.php?error=empty");
+    exit();
+}
+?>

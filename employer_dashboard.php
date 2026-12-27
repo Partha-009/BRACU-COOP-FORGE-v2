@@ -1,0 +1,44 @@
+<?php
+session_start();
+// Only a logged-in employer can open this page
+if (!isset($_SESSION['role']) || $_SESSION['role'] != "employer") {
+    header("Location: index.php");
+    exit();
+}
+require_once('DBconnect.php');
+
+$id = $_SESSION['user_id'];
+$sql = "SELECT * FROM employer WHERE employer_id = '$id'";
+$employer = mysqli_fetch_assoc(mysqli_query($conn, $sql));
+
+$sql2 = "SELECT COUNT(*) AS total FROM job_listing WHERE employer_id = '$id'";
+$jobs = mysqli_fetch_assoc(mysqli_query($conn, $sql2));
+
+$sql3 = "SELECT COUNT(*) AS total FROM application a
+         INNER JOIN job_listing j ON a.job_id = j.job_id
+         WHERE j.employer_id = '$id'";
+$applicants = mysqli_fetch_assoc(mysqli_query($conn, $sql3));
+
+$page_title = "Employer Dashboard";
+$active = "employer_dashboard.php";
+include('header.php');
+?>
+    <main class="dash">
+        <h1>Hello, <span class="grad-text"><?php echo $employer['name']; ?></span></h1>
+        <p class="dash-sub">Welcome to your employer dashboard.</p>
+
+        <div class="stats">
+            <div class="stat"><span>Employer ID</span><b><?php echo $employer['employer_id']; ?></b></div>
+            <div class="stat"><span>Contact</span><b><?php echo $employer['contact']; ?></b></div>
+            <div class="stat"><span>Jobs posted</span><b><?php echo $jobs['total']; ?></b></div>
+            <div class="stat"><span>Applicants</span><b><?php echo $applicants['total']; ?></b></div>
+        </div>
+
+        <!-- Feature 8: vacancy alerts -->
+        <a href="send_alert.php" class="action-card">
+            <b>Send an urgent alert</b>
+            <span>Tell specific students about one of your approved jobs.</span>
+        </a>
+    </main>
+</body>
+</html>
