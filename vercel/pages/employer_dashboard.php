@@ -33,6 +33,12 @@ include(__DIR__ . '/header.php');
             <div class="stat"><span>Applicants</span><b><?php echo $applicants['total']; ?></b></div>
         </div>
 
+        <!-- Feature 2: job posting -->
+        <a href="post_job.php" class="action-card">
+            <b>Post a job</b>
+            <span>Create a Primary (tiered) or Secondary job listing for admin approval.</span>
+        </a>
+
         <!-- Feature 8: vacancy alerts -->
         <a href="send_alert.php" class="action-card">
             <b>Send an urgent alert</b>

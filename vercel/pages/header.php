@@ -7,7 +7,7 @@ header("Cache-Control: no-store, no-cache, must-revalidate");
 
 $links = array(
     "student"  => array("student_dashboard.php" => "Dashboard", "jobs.php" => "Find jobs", "my_applications.php" => "My applications", "my_alerts.php" => "My alerts"),
-    "employer" => array("employer_dashboard.php" => "Dashboard", "search_students.php" => "Find students", "send_alert.php" => "Send alerts"),
+    "employer" => array("employer_dashboard.php" => "Dashboard", "post_job.php" => "Post job", "search_students.php" => "Find students", "send_alert.php" => "Send alerts"),
     "admin"    => array("admin_dashboard.php" => "Dashboard", "verify_users.php" => "Verify users", "analytics.php" => "Analytics")
 );
 $role = $_SESSION['role'];
