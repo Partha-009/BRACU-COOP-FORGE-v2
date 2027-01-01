@@ -31,6 +31,11 @@ catch (mysqli_sql_exception $e) {
     die("Connection failed: " . $e->getMessage());
 }
 
+mysqli_set_charset($conn, "utf8mb4");   // names may be written in Bangla
+
+// date() gives the date in Bangladesh, wherever the server is
+date_default_timezone_set("Asia/Dhaka");
+
 // Vercel runs every request on a fresh server, so normal PHP sessions (saved as files)
 // would be lost. Save them in the database instead.
 require_once(__DIR__ . '/session_db.php');

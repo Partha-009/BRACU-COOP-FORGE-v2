@@ -15,7 +15,7 @@ $pending_employers = mysqli_fetch_assoc(mysqli_query($conn, $sql2));
 $sql3 = "SELECT COUNT(*) AS total FROM job_listing WHERE status = 'Pending'";
 $pending_jobs = mysqli_fetch_assoc(mysqli_query($conn, $sql3));
 
-$sql4 = "SELECT COUNT(*) AS total FROM application WHERE status = 'Hired'";
+$sql4 = "SELECT COUNT(DISTINCT student_id) AS total FROM application WHERE status = 'Hired'";
 $hired = mysqli_fetch_assoc(mysqli_query($conn, $sql4));
 
 $page_title = "Admin Dashboard";
@@ -23,7 +23,7 @@ $active = "admin_dashboard.php";
 include(__DIR__ . '/header.php');
 ?>
     <main class="dash">
-        <h1>Hello, <span class="grad-text"><?php echo $_SESSION['name']; ?></span></h1>
+        <h1>Hello, <span class="grad-text"><?php echo htmlspecialchars($_SESSION['name']); ?></span></h1>
         <p class="dash-sub">Here is what needs your attention.</p>
 
         <div class="stats">
@@ -36,6 +36,18 @@ include(__DIR__ . '/header.php');
         <a href="verify_users.php" class="action-card">
             <b>Verify users</b>
             <span>Approve or reject new students and employers before they can use the platform.</span>
+        </a>
+
+        <!-- Feature 4: job listings also need an admin -->
+        <a href="review_jobs.php" class="action-card">
+            <b>Approve jobs</b>
+            <span>Check new job listings before students can see them.</span>
+        </a>
+
+        <!-- Feature 6: semester management -->
+        <a href="semesters.php" class="action-card">
+            <b>Semesters</b>
+            <span>Add a semester, and open or close it for applications.</span>
         </a>
 
         <!-- Feature 9: platform analytics -->

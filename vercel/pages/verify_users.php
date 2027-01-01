@@ -26,9 +26,10 @@ $sql4 = "SELECT e.name, e.verify_status, e.verify_date, a.name AS admin_name
          ORDER BY e.verify_date DESC";
 $done_employers = mysqli_query($conn, $sql4);
 
+$messages = array("Approved" => "Account approved.", "Rejected" => "Account rejected.");
 $msg = "";
-if (isset($_GET['done'])) {
-    $msg = ($_GET['done'] == "Approved") ? "Account approved." : "Account rejected.";
+if (isset($_GET['done']) && isset($messages[$_GET['done']])) {
+    $msg = $messages[$_GET['done']];
 }
 
 $page_title = "Verify Users";
@@ -50,7 +51,7 @@ include(__DIR__ . '/header.php');
                     <tr><th>Student ID</th><th>Name</th><th>Email</th><th>Dept</th><th>CGPA</th><th>Action</th></tr>
                     <?php while ($row = mysqli_fetch_assoc($students)) { ?>
                         <tr>
-                            <td><?php echo $row['student_id']; ?></td>
+                            <td><?php echo htmlspecialchars($row['student_id']); ?></td>
                             <td><?php echo htmlspecialchars($row['name']); ?></td>
                             <td><?php echo htmlspecialchars($row['email']); ?></td>
                             <td><?php echo htmlspecialchars($row['department']); ?></td>
@@ -58,7 +59,7 @@ include(__DIR__ . '/header.php');
                             <td>
                                 <form action="update_verify.php" method="post" class="actions">
                                     <input type="hidden" name="type" value="student">
-                                    <input type="hidden" name="id" value="<?php echo $row['student_id']; ?>">
+                                    <input type="hidden" name="id" value="<?php echo htmlspecialchars($row['student_id']); ?>">
                                     <button name="action" value="Approved" class="btn-ok">Approve</button>
                                     <button name="action" value="Rejected" class="btn-no">Reject</button>
                                 </form>
@@ -81,7 +82,7 @@ include(__DIR__ . '/header.php');
                             <td><?php echo $row['employer_id']; ?></td>
                             <td><?php echo htmlspecialchars($row['name']); ?></td>
                             <td><?php echo htmlspecialchars($row['email']); ?></td>
-                            <td><?php echo $row['contact']; ?></td>
+                            <td><?php echo htmlspecialchars($row['contact'] ?? "-"); ?></td>
                             <td>
                                 <form action="update_verify.php" method="post" class="actions">
                                     <input type="hidden" name="type" value="employer">
@@ -108,7 +109,7 @@ include(__DIR__ . '/header.php');
                         <td>Student</td>
                         <td><span class="pill pill-<?php echo strtolower($row['verify_status']); ?>"><?php echo $row['verify_status']; ?></span></td>
                         <td><?php echo $row['verify_date']; ?></td>
-                        <td><?php echo $row['admin_name']; ?></td>
+                        <td><?php echo htmlspecialchars($row['admin_name']); ?></td>
                     </tr>
                 <?php } ?>
                 <?php while ($row = mysqli_fetch_assoc($done_employers)) { ?>
@@ -117,7 +118,7 @@ include(__DIR__ . '/header.php');
                         <td>Employer</td>
                         <td><span class="pill pill-<?php echo strtolower($row['verify_status']); ?>"><?php echo $row['verify_status']; ?></span></td>
                         <td><?php echo $row['verify_date']; ?></td>
-                        <td><?php echo $row['admin_name']; ?></td>
+                        <td><?php echo htmlspecialchars($row['admin_name']); ?></td>
                     </tr>
                 <?php } ?>
             </table>

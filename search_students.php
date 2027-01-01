@@ -22,17 +22,17 @@ $from  = isset($_GET['from'])  ? mysqli_real_escape_string($conn, $_GET['from'])
 $to    = isset($_GET['to'])    ? mysqli_real_escape_string($conn, $_GET['to'])    : "";
 
 $searched = isset($_GET['search']);
-$results = null;
+$results = array();
 
 if ($searched) {
-    // One row per matching student + skill + free time slot (JOIN of 4 tables).
-    // Only verified students can be found.
+    // JOIN of 4 tables. Only verified students can be found.
+    // LEFT JOIN keeps students who have not listed a skill or a free time yet.
     $sql = "SELECT s.student_id, s.name, s.department, s.cgpa, s.email,
                    k.skill_name, a.day, a.start_time, a.end_time
             FROM student s
-            INNER JOIN student_skill ss ON s.student_id = ss.student_id
-            INNER JOIN skill k ON ss.skill_id = k.skill_id
-            INNER JOIN student_availability a ON s.student_id = a.student_id
+            LEFT JOIN student_skill ss ON s.student_id = ss.student_id
+            LEFT JOIN skill k ON ss.skill_id = k.skill_id
+            LEFT JOIN student_availability a ON s.student_id = a.student_id
             WHERE s.verify_status = 'Approved'";
 
     // Add a condition only for the filters the employer filled in
@@ -44,8 +44,29 @@ if ($searched) {
     if ($from != "")  { $sql .= " AND a.start_time <= '$from'"; }
     if ($to != "")    { $sql .= " AND a.end_time >= '$to'"; }
 
-    $sql .= " ORDER BY s.cgpa DESC, s.name, a.day";
-    $results = mysqli_query($conn, $sql);
+    $sql .= " ORDER BY s.cgpa DESC, s.name, k.skill_name, a.day, a.start_time";
+    $res = mysqli_query($conn, $sql);
+
+    // The join gives one row per skill and time slot, so a student can come back many times.
+    // Collect those rows into one entry per student.
+    $results = array();
+    while ($row = mysqli_fetch_assoc($res)) {
+        $sid = $row['student_id'];
+        if (!isset($results[$sid])) {
+            $results[$sid] = $row;
+            $results[$sid]['skills'] = array();
+            $results[$sid]['slots'] = array();
+        }
+        if ($row['skill_name'] != "" && !in_array($row['skill_name'], $results[$sid]['skills'])) {
+            $results[$sid]['skills'][] = $row['skill_name'];
+        }
+        if ($row['day'] != "") {
+            $slot = $row['day'] . " " . $row['start_time'] . " - " . $row['end_time'];
+            if (!in_array($slot, $results[$sid]['slots'])) {
+                $results[$sid]['slots'][] = $slot;
+            }
+        }
+    }
 }
 
 $page_title = "Find Students";
@@ -63,7 +84,7 @@ include('header.php');
                     <select name="skill">
                         <option value="">Any skill</option>
                         <?php while ($k = mysqli_fetch_assoc($skills)) { ?>
-                            <option value="<?php echo $k['skill_id']; ?>" <?php if ($skill == $k['skill_id']) echo "selected"; ?>><?php echo $k['skill_name']; ?></option>
+                            <option value="<?php echo $k['skill_id']; ?>" <?php if ($skill == $k['skill_id']) echo "selected"; ?>><?php echo htmlspecialchars($k['skill_name']); ?></option>
                         <?php } ?>
                     </select>
                 </label>
@@ -72,7 +93,7 @@ include('header.php');
                     <select name="dept">
                         <option value="">Any department</option>
                         <?php while ($d = mysqli_fetch_assoc($depts)) { ?>
-                            <option <?php if ($dept == $d['department']) echo "selected"; ?>><?php echo $d['department']; ?></option>
+                            <option <?php if ($dept == $d['department']) echo "selected"; ?>><?php echo htmlspecialchars($d['department']); ?></option>
                         <?php } ?>
                     </select>
                 </label>
@@ -91,11 +112,11 @@ include('header.php');
                 </label>
                 <label class="field">
                     <span>From</span>
-                    <input type="time" name="from" value="<?php echo $from; ?>">
+                    <input type="time" name="from" value="<?php echo htmlspecialchars($from); ?>">
                 </label>
                 <label class="field">
                     <span>To</span>
-                    <input type="time" name="to" value="<?php echo $to; ?>">
+                    <input type="time" name="to" value="<?php echo htmlspecialchars($to); ?>">
                 </label>
                 <button type="submit" name="search" value="1" class="btn search-btn">Search</button>
             </form>
@@ -103,19 +124,18 @@ include('header.php');
 
         <?php if ($searched) { ?>
             <section class="panel">
-                <h2>Results <span class="count"><?php echo mysqli_num_rows($results); ?></span></h2>
-                <?php if (mysqli_num_rows($results) > 0) { ?>
+                <h2>Results <span class="count"><?php echo count($results); ?></span></h2>
+                <?php if (count($results) > 0) { ?>
                     <table class="table">
-                        <tr><th>Student ID</th><th>Name</th><th>Dept</th><th>CGPA</th><th>Skill</th><th>Free on</th><th>Time</th><th>Email</th></tr>
-                        <?php while ($row = mysqli_fetch_assoc($results)) { ?>
+                        <tr><th>Student ID</th><th>Name</th><th>Dept</th><th>CGPA</th><th>Skills</th><th>Free on</th><th>Email</th></tr>
+                        <?php foreach ($results as $row) { ?>
                             <tr>
-                                <td><?php echo $row['student_id']; ?></td>
+                                <td><?php echo htmlspecialchars($row['student_id']); ?></td>
                                 <td><b><?php echo htmlspecialchars($row['name']); ?></b></td>
                                 <td><?php echo htmlspecialchars($row['department']); ?></td>
                                 <td><?php echo $row['cgpa']; ?></td>
-                                <td><?php echo htmlspecialchars($row['skill_name']); ?></td>
-                                <td><?php echo $row['day']; ?></td>
-                                <td><?php echo $row['start_time'] . " - " . $row['end_time']; ?></td>
+                                <td class="wrap"><?php echo (count($row['skills']) > 0) ? htmlspecialchars(implode(", ", $row['skills'])) : "None listed"; ?></td>
+                                <td><?php echo (count($row['slots']) > 0) ? implode("<br>", array_map("htmlspecialchars", $row['slots'])) : "None listed"; ?></td>
                                 <td><?php echo htmlspecialchars($row['email']); ?></td>
                             </tr>
                         <?php } ?>

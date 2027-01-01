@@ -81,14 +81,14 @@ include(__DIR__ . '/header.php');
         <h1>Find <span class="grad-text">jobs</span></h1>
         <p class="dash-sub">
             <?php if ($semester) { ?>
-                Applications are open for <b><?php echo $semester['name']; ?></b>.
+                Applications are open for <b><?php echo htmlspecialchars($semester['name']); ?></b>.
                 <?php if ($chosen_type != "") { ?>
                     You chose <b><?php echo $chosen_type; ?></b> jobs this semester.
                 <?php } ?>
             <?php } else { ?>
                 No semester is open for applications right now.
             <?php } ?>
-            Your department: <b><?php echo $student['department']; ?></b> · CGPA: <b><?php echo $student['cgpa']; ?></b>
+            Your department: <b><?php echo htmlspecialchars($student['department']); ?></b> · CGPA: <b><?php echo $student['cgpa']; ?></b>
         </p>
 
         <?php if ($msg != "") { ?>
@@ -118,11 +118,11 @@ include(__DIR__ . '/header.php');
                     }
                 ?>
                     <tr>
-                        <td><b><?php echo $job['title']; ?></b><br><small class="muted"><?php echo $job['description']; ?></small></td>
-                        <td><?php echo $job['employer']; ?></td>
+                        <td><b><?php echo htmlspecialchars($job['title']); ?></b><br><small class="muted"><?php echo htmlspecialchars($job['description']); ?></small></td>
+                        <td><?php echo htmlspecialchars($job['employer']); ?></td>
                         <td><?php echo $job['job_type']; ?></td>
                         <td><?php echo ($job['job_type'] == "Primary") ? "Tier " . $job['tier_no'] . " / " . $job['min_cgpa'] : "-"; ?></td>
-                        <td><?php echo ($job['department'] != "") ? $job['department'] : "Any"; ?></td>
+                        <td><?php echo ($job['department'] != "") ? htmlspecialchars($job['department']) : "Any"; ?></td>
                         <td><?php echo $job['payment']; ?></td>
                         <td><?php echo $job['hours']; ?></td>
                         <td>

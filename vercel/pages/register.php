@@ -86,7 +86,7 @@ $days = array("Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"
                     <?php while ($s = mysqli_fetch_assoc($skills)) { ?>
                         <label class="check">
                             <input type="checkbox" name="skills[]" value="<?php echo $s['skill_id']; ?>">
-                            <span><?php echo $s['skill_name']; ?></span>
+                            <span><?php echo htmlspecialchars($s['skill_name']); ?></span>
                         </label>
                     <?php } ?>
                 </div>

@@ -15,8 +15,8 @@ if (!isset($_POST['title'], $_POST['payment'], $_POST['hours'], $_POST['job_type
 $employer = $_SESSION['user_id'];
 $title    = trim($_POST['title']);
 $desc     = isset($_POST['description']) ? str_replace("\r\n", "\n", trim($_POST['description'])) : "";
-$payment  = $_POST['payment'];
-$hours    = $_POST['hours'];
+$payment  = trim($_POST['payment']);
+$hours    = trim($_POST['hours']);
 $type     = $_POST['job_type'];
 $dept     = isset($_POST['department']) ? trim($_POST['department']) : "";
 $tier_no  = isset($_POST['tier_no']) ? $_POST['tier_no'] : "";
@@ -25,7 +25,8 @@ if ($title == "" || $payment === "" || $hours === "" || $type == "") {
     header("Location: post_job.php?error=empty");
     exit();
 }
-if (!is_numeric($payment) || $payment < 0 || !is_numeric($hours) || $hours <= 0) {
+// Whole numbers only. A week has 168 hours, and payment must fit in an int column.
+if (!ctype_digit($payment) || $payment > 1000000 || !ctype_digit($hours) || $hours < 1 || $hours > 168) {
     header("Location: post_job.php?error=num");
     exit();
 }
@@ -33,7 +34,7 @@ if ($type != "Primary" && $type != "Secondary") {
     header("Location: post_job.php?error=type");
     exit();
 }
-if (strlen($title) > 100 || mb_strlen($desc, "UTF-8") > 255 || strlen($dept) > 10) {
+if (mb_strlen($title, "UTF-8") > 100 || mb_strlen($desc, "UTF-8") > 255 || mb_strlen($dept, "UTF-8") > 10) {
     header("Location: post_job.php?error=long");
     exit();
 }

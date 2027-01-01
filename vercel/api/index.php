@@ -8,7 +8,9 @@ $pages = array(
     "student_dashboard.php", "employer_dashboard.php", "admin_dashboard.php",
     "verify_users.php", "jobs.php", "apply_job.php", "search_students.php", "update_verify.php", "my_applications.php",
     "send_alert.php", "insert_alert.php", "my_alerts.php", "analytics.php",
-    "post_job.php", "insert_job.php"
+    "post_job.php", "insert_job.php", "review_jobs.php", "update_job.php",
+    "applicants.php", "update_application.php", "semesters.php", "insert_semester.php", "update_semester.php",
+    "register_employer.php", "insert_employer.php"
 );
 
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);

@@ -21,7 +21,7 @@ BRACU-COOP-FORGE is the co-op office BRACU doesn't have yet. It is a single plac
 - **every employer and every student is verified by the university** before they can post or apply,
 - **department-related jobs go to the students who have earned them**, using a CGPA-based tier system,
 - **co-curricular talent gets its own path**, so tutoring, campus jobs and skill-based gigs are open to everyone,
-- **the rules live in the database itself**, not in someone's memory. Constraints and triggers enforce them on every insert.
+- **the rules live in the database itself**, not in someone's memory. Constraints and a trigger check every new application.
 
 The goal is simple: a student should be able to trust every job they see, and an employer should be able to trust every applicant they get.
 
@@ -68,10 +68,10 @@ The goal is simple: a student should be able to trust every job they see, and an
 | 1 | Student profile and skills | Register with CGPA, department, skills and weekly availability | `INSERT` | Sadman Shahriar Sporsho |
 | 2 | Job posting and tiers | Employers post primary (tiered) or secondary jobs | `INSERT` | Sadman Shahriar Sporsho |
 | 3 | Advanced student search | Find students by skill, department and availability | `SELECT`, `JOIN` | Sadman Shahriar Sporsho |
-| 4 | Admin verification | Admin approves students and employers | `UPDATE` | Partha Chakraborty |
+| 4 | Admin verification | Admin approves students, employers and job listings | `UPDATE` | Partha Chakraborty |
 | 5 | Job application system | Apply to jobs; a trigger checks tier CGPA and the one-type-per-semester rule | `TRIGGER` | Partha Chakraborty |
 | 6 | Semester management | Admin opens and closes semesters | `INSERT`, `UPDATE` | Partha Chakraborty |
-| 7 | Application tracker | Students follow their applications: Pending, Hired, Rejected | `SELECT`, `JOIN` | Minhajul Ahmed Pranto |
+| 7 | Application tracker | Employers hire or reject; students follow their applications: Pending, Hired, Rejected | `SELECT`, `JOIN`, `UPDATE` | Minhajul Ahmed Pranto |
 | 8 | In-app alerts | Employers send urgent vacancy alerts to specific students | `INSERT`, `SELECT` | Minhajul Ahmed Pranto |
 | 9 | Platform analytics | Admin dashboard: students hired, most active employers, application stats | `GROUP BY`, aggregates | Minhajul Ahmed Pranto |
 
@@ -131,9 +131,10 @@ Every database operation is written as plain SQL. No ORM.
 2. Clone this repo into XAMPP's web folder:
    ```bash
    cd C:\xampp\htdocs
-   git clone https://github.com/Partha-009/BRACU-COOP-FORGE.git
+   git clone https://github.com/Partha-009/BRACU-COOP-FORGE-v2.git BRACU-COOP-FORGE
    ```
-3. Open `http://localhost/phpmyadmin` → **Import** → choose `database/bracu_coop.sql` → **Go**.
+3. Open `http://localhost/phpmyadmin` → **Import** → choose `database/bracu_coop.sql` → **Import**.
+   If `bracu_coop` already exists, drop it first.
 4. Open `http://localhost/BRACU-COOP-FORGE/` in your browser.
 
 Sample accounts all use the password `1234`:
@@ -151,8 +152,22 @@ Sample accounts all use the password `1234`:
 ├── login.php, logout.php      Sign in and sign out
 ├── register.php               Feature 1: student registration form
 ├── insert_student.php         Feature 1: saves the new student
-├── verify_users.php           Feature 4: admin verification list
-├── update_verify.php          Feature 4: approve / reject
+├── register_employer.php      Employer registration form
+├── insert_employer.php        Saves the new employer
+├── post_job.php               Feature 2: job form, and the employer's own jobs
+├── insert_job.php             Feature 2: saves the job with its tier and skills
+├── search_students.php        Feature 3: student search
+├── verify_users.php           Feature 4: students and employers waiting for an admin
+├── update_verify.php          Feature 4: approve / reject an account
+├── review_jobs.php            Feature 4: job listings waiting for an admin
+├── update_job.php             Feature 4: approve / reject a job
+├── jobs.php                   Feature 5: approved jobs, and why a student can or cannot apply
+├── apply_job.php              Feature 5: checks the rules and saves the application
+├── semesters.php              Feature 6: list of semesters, and the form to add one
+├── insert_semester.php        Feature 6: saves a new semester
+├── update_semester.php        Feature 6: opens or closes a semester
+├── applicants.php             Feature 7: employer sees the applicants
+├── update_application.php     Feature 7: hire / reject
 ├── my_applications.php        Feature 7: application tracker
 ├── send_alert.php             Feature 8: employer writes an alert, sees sent ones
 ├── insert_alert.php           Feature 8: saves the alerts
@@ -163,8 +178,9 @@ Sample accounts all use the password `1234`:
 ├── DBconnect.php              Database connection (XAMPP)
 ├── css/style.css
 ├── database/
-│   ├── bracu_coop.sql                 Schema + sample data (XAMPP)
-│   └── bracu_coop_infinityfree.sql    Same, for hosts that create the database for you
+│   ├── bracu_coop.sql                 Schema, sample data and trigger (XAMPP)
+│   ├── bracu_coop_infinityfree.sql    Same without the trigger, for hosts that create the database for you
+│   └── demo_data.sql                  Only the extra demo rows, for a database that has the first sample data
 ├── docs/                      EER diagram and relational schema, code guide for features 7 to 9
 └── vercel/                    Online version for Vercel + TiDB Cloud (see vercel/DEPLOY-VERCEL.md)
 ```
@@ -174,6 +190,7 @@ Sample accounts all use the password `1234`:
 The `vercel/` folder holds the same site prepared for **Vercel** with a **TiDB Cloud** database.
 Set Vercel's **Root Directory** to `vercel` and follow [`vercel/DEPLOY-VERCEL.md`](vercel/DEPLOY-VERCEL.md).
 Database passwords go in Vercel's Environment Variables, never in this repository.
+TiDB has no triggers, so online the same application rules are checked by `apply_job.php` only.
 
 ---
 
@@ -183,8 +200,8 @@ Database passwords go in Vercel's Environment Variables, never in this repositor
 | --- | --- | --- |
 | 06 Dec 2026 | EER diagram, relational schema, 3NF, database in MariaDB | ✅ Done |
 | 13 Dec 2026 | Login / logout for all three roles + one feature per member (1, 4, 7) | ✅ Done |
-| 27 Dec 2026 | Six core features (two per member) | 🔜 Planned |
-| 03 Jan 2027 | Final demonstration and lab report | 🔜 Planned |
+| 27 Dec 2026 | Six core features (two per member) | ✅ Done |
+| 03 Jan 2027 | All nine features ready; final demonstration and lab report | 🔜 Planned |
 
 ## Team
 

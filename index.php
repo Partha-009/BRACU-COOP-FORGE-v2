@@ -113,6 +113,7 @@ if (isset($_GET['msg']) && isset($messages[$_GET['msg']])) {
             </form>
 
             <p class="card-link">New student? <a href="register.php">Create an account</a></p>
+            <p class="card-link">New employer? <a href="register_employer.php">Register your company</a></p>
             <p class="card-foot">CSE370 · Group 4 · Section 14</p>
         </section>
 

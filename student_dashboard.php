@@ -27,12 +27,19 @@ include('header.php');
         <p class="dash-sub">Welcome to your student dashboard.</p>
 
         <div class="stats">
-            <div class="stat"><span>Student ID</span><b><?php echo $student['student_id']; ?></b></div>
+            <div class="stat"><span>Student ID</span><b><?php echo htmlspecialchars($student['student_id']); ?></b></div>
             <div class="stat"><span>Department</span><b><?php echo htmlspecialchars($student['department']); ?></b></div>
             <div class="stat"><span>CGPA</span><b><?php echo $student['cgpa']; ?></b></div>
             <div class="stat"><span>Applications</span><b><?php echo $apps['total']; ?></b></div>
         </div>
 
+        <!-- Feature 5: job application -->
+        <a href="jobs.php" class="action-card">
+            <b>Find jobs</b>
+            <span>See the approved jobs and apply to the ones that fit your department and CGPA.</span>
+        </a>
+
+        <!-- Feature 7: application tracker -->
         <a href="my_applications.php" class="action-card">
             <b>Track my applications</b>
             <span>See every job you applied to and whether you are Pending, Hired or Rejected.</span>

@@ -23,7 +23,10 @@ if (isset($_POST['sid']) && isset($_POST['sname']) && isset($_POST['email'])
     }
 
     // Not longer than the table columns allow (the form has maxlength, but a form can be edited)
-    if (strlen($sid) > 10 || strlen($name) > 50 || strlen($email) > 100 || strlen($pass) > 50 || strlen($dept) > 10) {
+    // mb_strlen counts letters, so a Bangla name is measured correctly.
+    if (mb_strlen(trim($_POST['sid']), "UTF-8") > 10 || mb_strlen(trim($_POST['sname']), "UTF-8") > 50
+        || mb_strlen(trim($_POST['email']), "UTF-8") > 100 || mb_strlen($_POST['password'], "UTF-8") > 50
+        || mb_strlen($_POST['dept'], "UTF-8") > 10) {
         header("Location: register.php?error=long");
         exit();
     }
@@ -50,8 +53,8 @@ if (isset($_POST['sid']) && isset($_POST['sname']) && isset($_POST['email'])
     if (mysqli_affected_rows($conn) == 1) {
 
         // 2. Skills: one row per ticked skill in student_skill
-        if (isset($_POST['skills'])) {
-            foreach ($_POST['skills'] as $skill_id) {
+        if (isset($_POST['skills']) && is_array($_POST['skills'])) {
+            foreach (array_unique($_POST['skills']) as $skill_id) {
                 $skill_id = mysqli_real_escape_string($conn, $skill_id);
                 // Save it only if this skill really exists in the skill table
                 if (mysqli_num_rows(mysqli_query($conn, "SELECT skill_id FROM skill WHERE skill_id = '$skill_id'")) != 0) {
@@ -63,7 +66,8 @@ if (isset($_POST['sid']) && isset($_POST['sname']) && isset($_POST['email'])
         // 3. Availability: one row per filled time slot in student_availability
         //    (the same day + start time twice would break the primary key, so skip repeats)
         $added = array();
-        for ($i = 0; $i < count($_POST['day']); $i++) {
+        $slots = (isset($_POST['day']) && is_array($_POST['day'])) ? count($_POST['day']) : 0;
+        for ($i = 0; $i < $slots; $i++) {
             $day   = mysqli_real_escape_string($conn, $_POST['day'][$i]);
             $start = mysqli_real_escape_string($conn, $_POST['start'][$i]);
             $end   = mysqli_real_escape_string($conn, $_POST['end'][$i]);

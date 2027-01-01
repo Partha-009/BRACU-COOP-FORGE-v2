@@ -74,9 +74,15 @@ if (mysqli_num_rows(mysqli_query($conn, $sql6)) != 0) {
 
 // All rules passed: save the application
 $sql7 = "INSERT INTO application VALUES ('$id', '$job', '$sem', '$today', 'Pending')";
-mysqli_query($conn, $sql7);
+try {
+    $saved = mysqli_query($conn, $sql7);
+}
+catch (mysqli_sql_exception $e) {
+    // The trigger check_application (database/bracu_coop.sql) refused the row
+    $saved = false;
+}
 
-if (mysqli_affected_rows($conn) == 1) {
+if ($saved) {
     header("Location: jobs.php?done=applied");
 }
 else {

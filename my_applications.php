@@ -61,7 +61,7 @@ include('header.php');
                             <td><?php echo $row['job_type']; ?></td>
                             <td><?php echo $row['payment']; ?></td>
                             <td><?php echo $row['hours']; ?></td>
-                            <td><?php echo $row['semester']; ?></td>
+                            <td><?php echo htmlspecialchars($row['semester']); ?></td>
                             <td><?php echo $row['application_date']; ?></td>
                             <!-- The class pill-pending, pill-hired or pill-rejected sets the colour (css/style.css) -->
                             <td><span class="pill pill-<?php echo strtolower($row['status']); ?>"><?php echo $row['status']; ?></span></td>

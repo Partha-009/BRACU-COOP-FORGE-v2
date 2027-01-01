@@ -16,12 +16,12 @@ $my_jobs = mysqli_query($conn, "
     FROM job_listing j
     LEFT JOIN primary_job p ON j.job_id = p.job_id
     WHERE j.employer_id = '$id'
-    ORDER BY j.job_id DESC
+    ORDER BY j.title
 ");
 
 $messages = array(
     "empty"  => "Please fill in all required fields.",
-    "num"    => "Payment must be 0 or more and hours must be greater than 0.",
+    "num"    => "Payment must be a whole number from 0 to 1000000, and hours a whole number from 1 to 168.",
     "type"   => "Please choose a valid job type (Primary or Secondary).",
     "tier"   => "Primary jobs require a valid department and Tier (1-3).",
     "long"   => "One of the fields is too long.",
@@ -44,7 +44,7 @@ include(__DIR__ . '/header.php');
 ?>
     <main class="dash">
         <h1>Post a <span class="grad-text">job</span></h1>
-        <p class="dash-sub">Create a Primary (department & CGPA tier) or Secondary job listing. An admin reviews it before students can see it.</p>
+        <p class="dash-sub">Create a Primary (department and CGPA tier) or Secondary job listing. An admin reviews it before students can see it.</p>
 
         <?php if ($msg != "") { ?>
             <div class="alert alert-<?php echo $msg_type; ?>"><?php echo $msg; ?></div>
@@ -67,11 +67,11 @@ include(__DIR__ . '/header.php');
                     </label>
                     <label class="field">
                         <span>Payment (BDT) *</span>
-                        <input type="number" name="payment" min="0" placeholder="e.g. 15000" required>
+                        <input type="number" name="payment" min="0" max="1000000" placeholder="e.g. 15000" required>
                     </label>
                     <label class="field">
                         <span>Hours per week *</span>
-                        <input type="number" name="hours" min="1" placeholder="e.g. 15" required>
+                        <input type="number" name="hours" min="1" max="168" placeholder="e.g. 15" required>
                     </label>
                 </div>
 
@@ -91,7 +91,7 @@ include(__DIR__ . '/header.php');
                             <option value="">Select tier</option>
                             <?php while ($t = mysqli_fetch_assoc($tiers)) { ?>
                                 <option value="<?php echo $t['tier_no']; ?>">
-                                    Tier <?php echo $t['tier_no']; ?> — <?php echo htmlspecialchars($t['label']); ?> (min <?php echo $t['min_cgpa']; ?>)
+                                    Tier <?php echo $t['tier_no']; ?>: <?php echo htmlspecialchars($t['label']); ?> (min <?php echo $t['min_cgpa']; ?>)
                                 </option>
                             <?php } ?>
                         </select>
